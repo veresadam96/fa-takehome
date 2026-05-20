@@ -1,0 +1,11 @@
+This endpoint returns the top 5 most expensive models with their max price
+---
+responses:
+  '200':
+    description: Top 5 most expensive models
+    content:
+      application/json:
+        schema:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopModel'

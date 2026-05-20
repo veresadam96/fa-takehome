@@ -1,0 +1,39 @@
+Get the status of a background job by id.
+---
+parameters:
+  - name: job_id
+    in: path
+    required: true
+    schema:
+      type: string
+    description: RQ job identifier returned by /api/upload.
+responses:
+  '200':
+    description: Job status.
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            job_id:
+              type: string
+            status:
+              type: string
+              enum: [queued, started, finished, failed, deferred, scheduled, stopped, canceled]
+              description: RQ job state.
+            result:
+              nullable: true
+              description: Job return value when finished; null otherwise.
+            error:
+              type: string
+              nullable: true
+              description: Traceback string when the job failed; null otherwise.
+  '404':
+    description: Job not found (expired or never existed).
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            error:
+              type: string

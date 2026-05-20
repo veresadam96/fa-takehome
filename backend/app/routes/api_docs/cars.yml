@@ -1,0 +1,99 @@
+This endpoint returns a filtered, paginated list of cars
+---
+parameters:
+  - name: page
+    in: query
+    schema:
+      type: integer
+      default: 1
+    description: Page number (1-based)
+  - name: per_page
+    in: query
+    schema:
+      type: integer
+      default: 20
+    description: Number of results per page
+  - name: brand
+    in: query
+    schema:
+      type: string
+    description: Filter by brand name (case-insensitive)
+  - name: model
+    in: query
+    schema:
+      type: string
+    description: Filter by model name (case-insensitive)
+  - name: fuel_type
+    in: query
+    schema:
+      type: string
+    description: Filter by fuel type (case-insensitive)
+  - name: source
+    in: query
+    schema:
+      type: string
+    description: Filter by source name (case-insensitive)
+  - name: min_price
+    in: query
+    schema:
+      type: integer
+    description: Minimum price (inclusive)
+  - name: max_price
+    in: query
+    schema:
+      type: integer
+    description: Maximum price (inclusive)
+  - name: min_mileage
+    in: query
+    schema:
+      type: integer
+    description: Minimum mileage in km (inclusive)
+  - name: max_mileage
+    in: query
+    schema:
+      type: integer
+    description: Maximum mileage in km (inclusive)
+  - name: registered_after
+    in: query
+    schema:
+      type: string
+      format: date
+    description: Lower bound for registration_date (inclusive, YYYY-MM-DD).
+  - name: registered_before
+    in: query
+    schema:
+      type: string
+      format: date
+    description: Upper bound for registration_date (inclusive, YYYY-MM-DD).
+  - name: latest_only
+    in: query
+    schema:
+      type: boolean
+    description: If true, keep only the row(s) with the max registration_date per (model, source) — i.e. the latest price observation for each listing. Ties on date return multiple rows.
+responses:
+  '200':
+    description: A filtered, paginated list of cars
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Car'
+            pagination:
+              $ref: '#/components/schemas/Pagination'
+  '400':
+    description: Validation error on query parameters
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            errors:
+              type: object
+              additionalProperties:
+                type: array
+                items:
+                  type: string

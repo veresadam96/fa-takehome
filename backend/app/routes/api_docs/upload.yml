@@ -1,0 +1,49 @@
+Accepts a CSV of cars, saves it to disk, and enqueues a background job for ingestion. Returns a job id the client can poll via /api/jobs/{job_id}.
+---
+requestBody:
+  required: true
+  content:
+    multipart/form-data:
+      schema:
+        type: object
+        required: [file]
+        properties:
+          file:
+            type: string
+            format: binary
+            description: CSV file. Required columns - id, brand, model, price, registration_date, mileage_km, fuel_type, source.
+responses:
+  '202':
+    description: Upload accepted and queued for processing.
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            job_id:
+              type: string
+              description: RQ job identifier. Use this with /api/jobs/{job_id} to check status.
+            status_url:
+              type: string
+              description: Convenience URL for polling the job status.
+              example: "/api/jobs/2c8a1f3e-..."
+  '400':
+    description: Request was malformed (missing file, or wrong file type).
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+              example: "file must have a .csv extension"
+  '413':
+    description: Uploaded file exceeded the MAX_CONTENT_LENGTH limit.
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            errors:
+              type: string
+              description: Error message describing the size limit violation.
